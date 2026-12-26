@@ -253,6 +253,19 @@ private Q_SLOTS:
         QVERIFY(u->checkProblem().isEmpty());
     }
 
+    // joined to a run that is already downloading: the download is the
+    // answer, "couldn't start" would be wrong (a PC on a slow network)
+    void aPressDuringADownloadIsNotAFailure()
+    {
+        writeTool(0);
+        writeState("downloading");
+        auto u = make();
+        u->setCheckStartTimeout(300);
+        u->checkNow();
+        QTRY_VERIFY(!u->checkRequested());
+        QVERIFY(u->checkProblem().isEmpty());
+    }
+
     void rayeKernelIsNotASecondKernel()
     {
         QCOMPARE(UpdateStatus::kindOf(QStringLiteral("raye-kernel")), QStringLiteral("system"));

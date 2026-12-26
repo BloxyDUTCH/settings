@@ -625,7 +625,10 @@ void UpdateStatus::followCheck()
         m_sawChecking = true;
         return;
     }
-    if (m_sawChecking || (m_checked > 0 && m_checked >= m_requestedAt))
+    // a download already under way is the check's result: the press joined
+    // its run, which only looks for updates again once it is over
+    if (m_sawChecking || m_phase == QLatin1String("downloading")
+        || (m_checked > 0 && m_checked >= m_requestedAt))
         endCheck(QString());
 }
 
