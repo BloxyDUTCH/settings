@@ -1,3 +1,10 @@
+raye-settings (2.1.0~dev23) resolute; urgency=medium
+
+  * Check for updates during a download no longer says that the check couldn't
+    start.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 26 Dec 2026 23:39:00 +0000
+
 raye-settings (2.1.0~dev22) resolute; urgency=medium
 
   * The large preview on the Personalization pages shows the night picture
