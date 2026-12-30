@@ -166,7 +166,10 @@ T.ComboBox {
 
         contentItem: ListView {
             clip: true
-            implicitHeight: contentHeight
+            // counted, not read from the list: contentHeight can stay at 0
+            // when the list has made no row yet, and the list then opened
+            // as an empty strip nobody could choose from
+            implicitHeight: control.count * list.itemHeight
             implicitWidth: control._widest + 24
             model: control.delegateModel
             currentIndex: control.highlightedIndex

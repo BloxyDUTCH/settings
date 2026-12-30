@@ -171,6 +171,21 @@ private Q_SLOTS:
         QCOMPARE(colour(1), colour(0));
     }
 
+    // the list counts its rows itself: when it has not measured them yet it
+    // opened as an empty strip nobody could choose from
+    void listIsAsTallAsItsRows()
+    {
+        Stage stage;
+        QVERIFY(stage.build("ComboBox { x: 100; y: 200; model: ['One', 'Two', 'Three', 'Four'];"
+                            " Component.onCompleted: popup.objectName = 'popup' }"));
+        auto *list = stage.popup->property("contentItem").value<QQuickItem *>();
+        QVERIFY(list);
+        const qreal row = stage.popup->property("itemHeight").toReal();
+        QVERIFY(row > 20);
+        list->setProperty("contentHeight", 0);
+        QCOMPARE(stage.popup->property("implicitHeight").toReal(), 4 * row + 8);
+    }
+
     // Enter in a field of a dialog answers once: the field says so, and the
     // key itself goes on to the dialog
     void enterAnswersOnce()
