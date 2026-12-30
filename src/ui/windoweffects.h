@@ -22,6 +22,7 @@
 #include <QQmlParserStatus>
 #include <QRect>
 #include <QWindow>
+#include <QFileSystemWatcher>
 #include <QtQml/qqmlregistration.h>
 
 class WindowEffects : public QObject, public QQmlParserStatus
@@ -83,12 +84,16 @@ protected:
 private:
     void apply();
     void settingChanged();
+    void watchGameMode();
 
     QPointer<QWindow> m_window;
     Backend *m_backend = nullptr;
     QRect m_region;
     KSharedConfigPtr m_globals;
     KConfigWatcher::Ptr m_watcher;
+    // the folder where Game Mode says that it is on (raye-game-start)
+    QString m_runtime;
+    QFileSystemWatcher m_games;
     bool m_blurBehind = true;
     bool m_available = false;
     bool m_translucent = false;

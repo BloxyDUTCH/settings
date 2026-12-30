@@ -20,6 +20,9 @@
 #include <QQuickItem>
 #include <QQuickView>
 #include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QDir>
+#include <QFile>
 #include <QTest>
 
 #include <cmath>
@@ -723,6 +726,39 @@ Slider { LayoutMirroring.enabled: true; width: 240; from: 0; to: 100; value: 70 
         effects.setWindow(nullptr);
         QVERIFY(!fake->lastEnable);
         QVERIFY(!effects.translucent());
+    }
+
+    // Game Mode takes the blur out of the compositor and says so only with
+    // its files: the window turns opaque, and see-through again after it
+    void gameModePausesTheBlur()
+    {
+        QTemporaryDir runtime;
+        QVERIFY(runtime.isValid());
+        const QByteArray before = qgetenv("XDG_RUNTIME_DIR");
+        qputenv("XDG_RUNTIME_DIR", runtime.path().toLocal8Bit());
+        QWindow window;
+        WindowEffects effects;
+        qputenv("XDG_RUNTIME_DIR", before);
+        auto *fake = new FakeBlur;
+        effects.setBackend(fake);
+        effects.setWindow(&window);
+        effects.componentComplete();
+        QVERIFY(effects.translucent());
+
+        for (int game = 0; game < 2; ++game) {
+            fake->canBlur = false;
+            QVERIFY(QDir(runtime.path()).mkpath(QStringLiteral("raye-game-mode")));
+            QFile active(runtime.filePath(QStringLiteral("raye-game-mode/active")));
+            QVERIFY(active.open(QIODevice::WriteOnly));
+            active.close();
+            QTRY_VERIFY(!effects.translucent());
+            // let the later looks of the first change pass
+            QTest::qWait(3200);
+            fake->canBlur = true;
+            QVERIFY(active.remove());
+            QTRY_VERIFY(effects.translucent());
+            QTest::qWait(3200);
+        }
     }
 };
 

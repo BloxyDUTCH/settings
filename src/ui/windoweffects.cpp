@@ -4,7 +4,9 @@
 #include <KConfigGroup>
 #include <KWindowEffects>
 #include <QEvent>
+#include <QFileInfo>
 #include <QRegion>
+#include <QStandardPaths>
 #include <QTimer>
 
 namespace {
@@ -32,6 +34,30 @@ WindowEffects::WindowEffects(QObject *parent)
         if (group.name() == QLatin1String("Raye") && names.contains("TransparencyEffects"))
             settingChanged();
     });
+    m_runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    watchGameMode();
+    connect(&m_games, &QFileSystemWatcher::directoryChanged, this, [this](const QString &folder) {
+        watchGameMode();
+        // the runtime folder changes with every program: only Game Mode's own counts
+        if (folder != m_runtime || !m_games.directories().contains(m_runtime))
+            settingChanged();
+    });
+}
+
+// Game Mode can take the blur out of the compositor, which nothing tells
+// the windows. Its folder comes with the first game of the session.
+void WindowEffects::watchGameMode()
+{
+    if (m_runtime.isEmpty())
+        return;
+    const QString games = m_runtime + QStringLiteral("/raye-game-mode");
+    const bool there = QFileInfo(games).isDir();
+    if (there && !m_games.directories().contains(games)) {
+        m_games.addPath(games);
+        m_games.removePath(m_runtime);
+    } else if (!there && !m_games.directories().contains(m_runtime)) {
+        m_games.addPath(m_runtime);
+    }
 }
 
 WindowEffects::~WindowEffects()
@@ -99,7 +125,7 @@ bool WindowEffects::transparencyEffects() const
 void WindowEffects::settingChanged()
 {
     apply();
-    for (int ms : {400, 1500})
+    for (int ms : {400, 1500, 3000})
         QTimer::singleShot(ms, this, &WindowEffects::apply);
 }
 
