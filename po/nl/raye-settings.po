@@ -9,10 +9,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Pairing was canceled."
-msgstr "Die Kopplung wurde abgebrochen."
+msgstr "Het koppelen is geannuleerd."
 
 msgid "The code did not match. Try again."
-msgstr "Der Code stimmt nicht überein. Versuchen Sie es erneut."
+msgstr "De code komt niet overeen. Probeer het opnieuw."
 
 msgid "The device did not answer. Make sure it is on and close to this PC."
 msgstr "Das Gerät hat nicht geantwortet. Stellen Sie sicher, dass es eingeschaltet ist und sich in der Nähe dieses PCs befindet."
